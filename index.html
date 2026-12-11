@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IRON BOX | 복싱장 통합 관리</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-mark">IB</span><div><b>IRON BOX</b><small>GYM MANAGEMENT</small></div></div>
+    <nav>
+      <button class="nav-item active" data-tab="dashboard">▦ <span>대시보드</span></button>
+      <button class="nav-item" data-tab="members">♙ <span>회원 관리</span></button>
+      <button class="nav-item" data-tab="attendance">✓ <span>출석 관리</span></button>
+      <button class="nav-item" data-tab="expiry">◷ <span>만료 예정</span></button>
+    </nav>
+    <div class="side-bottom"><span class="live-dot"></span> 시스템 정상 작동 중</div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><p class="eyebrow">IRON BOX / MANAGEMENT</p><h1 id="page-title">대시보드</h1></div>
+      <div class="top-actions"><span id="today-label"></span><button class="primary" id="quick-add">＋ 회원 등록</button></div>
+    </header>
+
+    <section class="tab-panel active" id="dashboard">
+      <div class="welcome"><div><p class="eyebrow">TRAIN HARD. STAY STRONG.</p><h2>오늘도 좋은 하루입니다. 👊</h2><p>복싱장 운영 현황을 한눈에 확인하세요.</p></div><div class="welcome-icon">🥊</div></div>
+      <div class="stats">
+        <article class="stat-card"><span>전체 회원</span><strong id="total-members">0</strong><small>등록된 회원 수</small></article>
+        <article class="stat-card"><span>오늘 출석</span><strong id="today-count">0</strong><small>오늘 출석 완료</small></article>
+        <article class="stat-card"><span>만료 예정</span><strong id="expiry-count">0</strong><small>7일 이내 만료</small></article>
+        <article class="stat-card"><span>출석률</span><strong id="attendance-rate">0%</strong><small>전체 회원 기준</small></article>
+      </div>
+      <div class="content-grid">
+        <article class="panel chart-panel"><div class="panel-heading"><div><h3>최근 7일 출석 현황</h3><p>날짜별 출석 인원</p></div><span class="tag">WEEKLY</span></div><canvas id="attendance-chart"></canvas></article>
+        <article class="panel"><div class="panel-heading"><div><h3>최근 등록 회원</h3><p>회원 목록 미리보기</p></div><button class="text-button" data-go="members">전체 보기 →</button></div><div id="recent-members" class="recent-list"></div></article>
+      </div>
+      <div class="notice" id="api-status">회원 데이터를 불러오는 중입니다.</div>
+    </section>
+
+    <section class="tab-panel" id="members">
+      <div class="section-tools"><div><h2>회원 관리</h2><p>회원 정보를 등록하고 관리합니다.</p></div><button class="primary" id="add-member">＋ 신규 회원 등록</button></div>
+      <div class="panel">
+        <div class="toolbar"><input id="member-search" type="search" placeholder="이름 또는 전화번호 검색"><select id="sort-members"><option value="new">최근 등록순</option><option value="name">이름순</option><option value="expiry">만료일순</option></select></div>
+        <div class="table-wrap"><table><thead><tr><th>회원명</th><th>연락처</th><th>등록일</th><th>만료일</th><th>상태</th><th>관리</th></tr></thead><tbody id="member-table"></tbody></table></div>
+        <p class="empty hidden" id="member-empty">검색 결과가 없습니다.</p>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="attendance">
+      <div class="section-tools"><div><h2>출석 관리</h2><p>날짜를 선택하고 회원의 출석을 기록하세요.</p></div><input type="date" id="attendance-date"></div>
+      <div class="stats compact"><article class="stat-card"><span>전체 회원</span><strong id="att-total">0</strong></article><article class="stat-card"><span>출석</span><strong id="att-present">0</strong></article><article class="stat-card"><span>결석</span><strong id="att-absent">0</strong></article></div>
+      <div class="panel"><div class="table-wrap"><table><thead><tr><th>회원명</th><th>연락처</th><th>회원권 만료일</th><th>출석 상태</th><th>처리</th></tr></thead><tbody id="attendance-table"></tbody></table></div></div>
+    </section>
+
+    <section class="tab-panel" id="expiry">
+      <div class="section-tools"><div><h2>회원권 만료 예정</h2><p>오늘부터 7일 이내에 만료되는 회원입니다.</p></div><span class="tag warning">EXPIRING SOON</span></div>
+      <div class="panel"><div class="table-wrap"><table><thead><tr><th>회원명</th><th>연락처</th><th>만료일</th><th>남은 기간</th></tr></thead><tbody id="expiry-table"></tbody></table></div><p class="empty hidden" id="expiry-empty">만료 예정 회원이 없습니다.</p></div>
+    </section>
+  </main>
+
+  <div class="modal hidden" id="member-modal">
+    <form class="modal-card" id="member-form">
+      <div class="modal-head"><div><p class="eyebrow">MEMBER INFORMATION</p><h2 id="modal-title">신규 회원 등록</h2></div><button type="button" class="close" id="close-modal">×</button></div>
+      <input type="hidden" id="member-id">
+      <label>회원 이름<input id="member-name" required maxlength="20" placeholder="이름을 입력하세요"></label>
+      <label>연락처<input id="member-phone" required placeholder="010-0000-0000"></label>
+      <div class="form-row"><label>등록일<input type="date" id="member-start" required></label><label>만료일<input type="date" id="member-end" required></label></div>
+      <label>메모<textarea id="member-memo" rows="3" placeholder="특이사항 (선택)"></textarea></label>
+      <div class="form-actions"><button type="button" class="secondary" id="cancel-modal">취소</button><button class="primary" type="submit">저장하기</button></div>
+      <p class="form-message" id="form-message"></p>
+    </form>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="script.js"></script>
+</body>
+</html>
